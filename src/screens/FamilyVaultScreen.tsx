@@ -35,11 +35,33 @@ const toDate = (iso: string) => new Date(`${iso}T06:30:00Z`);
 export default function FamilyVaultScreen() {
   const t = useT();
   const { lang, setLang } = useLang();
-  const { user, signOut } = useAuth();
+  const { user, signOut, updatePassword } = useAuth();
 
   const [members, setMembers] = useState<FamilyMember[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [showForm, setShowForm] = useState(false);
+
+  // In-app password change (for signed-in users).
+  const [pwOpen, setPwOpen] = useState(false);
+  const [newPw, setNewPw] = useState("");
+  const [pwBusy, setPwBusy] = useState(false);
+  const [pwMsg, setPwMsg] = useState<string | null>(null);
+  const [pwErr, setPwErr] = useState<string | null>(null);
+
+  const submitNewPassword = async () => {
+    if (newPw.length < 6 || pwBusy) return;
+    setPwBusy(true);
+    setPwErr(null);
+    setPwMsg(null);
+    const res = await updatePassword(newPw);
+    setPwBusy(false);
+    if (res.error) setPwErr(res.error);
+    else {
+      setPwMsg(t("passwordUpdated"));
+      setNewPw("");
+      setPwOpen(false);
+    }
+  };
 
   useEffect(() => {
     loadFamily().then((m) => {
@@ -107,24 +129,81 @@ export default function FamilyVaultScreen() {
             </View>
           </Card>
 
-          {/* Account — shown only when signed in (auth temporarily disabled) */}
+          {/* Account — shown only when signed in */}
           {user ? (
-            <Card className="mt-3 flex-row items-center justify-between">
-              <View className="flex-1 pr-3">
-                <Text className="text-[11px] uppercase tracking-wide text-veranda-teak/45">
-                  {t("account")}
-                </Text>
-                <Text className="mt-0.5 font-semibold text-veranda-teak" numberOfLines={1}>
-                  {user.email ?? "—"}
-                </Text>
+            <Card className="mt-3">
+              <View className="flex-row items-center justify-between">
+                <View className="flex-1 pr-3">
+                  <Text className="text-[11px] uppercase tracking-wide text-veranda-teak/45">
+                    {t("account")}
+                  </Text>
+                  <Text className="mt-0.5 font-semibold text-veranda-teak" numberOfLines={1}>
+                    {user.email ?? "—"}
+                  </Text>
+                </View>
+                <Pressable
+                  onPress={() => signOut()}
+                  className="flex-row items-center rounded-full border border-veranda-brass/40 px-3 py-2"
+                >
+                  <Ionicons name="log-out-outline" size={16} color={veranda.terracotta} />
+                  <Text className="ml-1.5 text-sm font-bold text-veranda-terracotta">{t("logOut")}</Text>
+                </Pressable>
               </View>
+
+              {/* Change password */}
               <Pressable
-                onPress={() => signOut()}
-                className="flex-row items-center rounded-full border border-veranda-brass/40 px-3 py-2"
+                onPress={() => {
+                  setPwOpen((v) => !v);
+                  setPwErr(null);
+                  setPwMsg(null);
+                }}
+                className="mt-3 flex-row items-center border-t border-veranda-brass/20 pt-3"
               >
-                <Ionicons name="log-out-outline" size={16} color={veranda.terracotta} />
-                <Text className="ml-1.5 text-sm font-bold text-veranda-terracotta">{t("logOut")}</Text>
+                <Ionicons name="key-outline" size={16} color={veranda.brass} />
+                <Text className="ml-1.5 text-sm font-semibold text-veranda-teak/80">{t("changePassword")}</Text>
+                <Ionicons
+                  name={pwOpen ? "chevron-up" : "chevron-down"}
+                  size={16}
+                  color={`${veranda.teak}66`}
+                  style={{ marginLeft: "auto" }}
+                />
               </Pressable>
+
+              {pwOpen ? (
+                <View className="mt-3">
+                  <Text className="text-xs uppercase tracking-wide text-veranda-teak/45">{t("newPassword")}</Text>
+                  <TextInput
+                    value={newPw}
+                    onChangeText={setNewPw}
+                    placeholder="••••••••"
+                    placeholderTextColor={`${veranda.teak}55`}
+                    secureTextEntry
+                    autoCapitalize="none"
+                    className="mt-1 rounded-xl border border-veranda-brass/40 bg-white px-3 py-3 text-veranda-teak"
+                  />
+                  {newPw.length > 0 && newPw.length < 6 ? (
+                    <Text className="mt-1 text-xs text-veranda-teak/50">Minimum 6 characters.</Text>
+                  ) : null}
+                  <Pressable
+                    onPress={submitNewPassword}
+                    disabled={newPw.length < 6 || pwBusy}
+                    className={`mt-3 items-center rounded-full py-3 ${
+                      newPw.length >= 6 && !pwBusy ? "bg-veranda-marigold" : "bg-veranda-marigold/40"
+                    }`}
+                  >
+                    <Text className="text-sm font-bold text-white">
+                      {pwBusy ? t("pleaseWait") : t("updatePassword")}
+                    </Text>
+                  </Pressable>
+                </View>
+              ) : null}
+
+              {pwErr ? (
+                <Text className="mt-2 text-sm text-veranda-terracotta">{pwErr}</Text>
+              ) : null}
+              {pwMsg ? (
+                <Text className="mt-2 text-sm text-veranda-mango">{pwMsg}</Text>
+              ) : null}
             </Card>
           ) : null}
         </View>

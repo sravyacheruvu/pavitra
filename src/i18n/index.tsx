@@ -654,6 +654,16 @@ const STRINGS: Record<string, StringSet> = {
     "hi": "लॉग इन पर वापस जाएं",
     "te": "లాగిన్‌కు తిరిగి"
   },
+  "changePassword": {
+    "en": "Change password",
+    "hi": "पासवर्ड बदलें",
+    "te": "పాస్‌వర్డ్ మార్చండి"
+  },
+  "newPassword": {
+    "en": "New password",
+    "hi": "नया पासवर्ड",
+    "te": "కొత్త పాస్‌వర్డ్"
+  },
   "pleaseWait": {
     "en": "Please wait…",
     "hi": "कृपया प्रतीक्षा करें…",
