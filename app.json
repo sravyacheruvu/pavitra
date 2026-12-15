@@ -1,18 +1,33 @@
 {
   "expo": {
     "name": "Pavitra",
-    "slug": "Pavitra",
+    "slug": "pavitra",
+    "scheme": "pavitra",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FAF4E8"
+    },
     "ios": {
       "supportsTablet": true,
+      "bundleIdentifier": "app.pavitra",
+      "buildNumber": "1",
+      "associatedDomains": [
+        "applinks:pavitra.app",
+        "applinks:www.pavitra.app"
+      ],
       "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
         "NSLocationWhenInUseUsageDescription": "Pavitra uses your location to show accurate local sunrise, sunset, tithi and muhurtam timings for where you are."
       }
     },
     "android": {
+      "package": "app.pavitra",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",

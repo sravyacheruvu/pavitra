@@ -35,7 +35,7 @@ const toDate = (iso: string) => new Date(`${iso}T06:30:00Z`);
 export default function FamilyVaultScreen() {
   const t = useT();
   const { lang, setLang } = useLang();
-  const { user, signOut, updatePassword } = useAuth();
+  const { user, signOut, updatePassword, deleteAccount } = useAuth();
 
   const [members, setMembers] = useState<FamilyMember[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -47,6 +47,20 @@ export default function FamilyVaultScreen() {
   const [pwBusy, setPwBusy] = useState(false);
   const [pwMsg, setPwMsg] = useState<string | null>(null);
   const [pwErr, setPwErr] = useState<string | null>(null);
+
+  // In-app account deletion (required by Apple App Store & Google Play).
+  const [delOpen, setDelOpen] = useState(false);
+  const [delBusy, setDelBusy] = useState(false);
+  const [delErr, setDelErr] = useState<string | null>(null);
+
+  const confirmDeleteAccount = async () => {
+    if (delBusy) return;
+    setDelBusy(true);
+    setDelErr(null);
+    const res = await deleteAccount();
+    setDelBusy(false);
+    if (res.error) setDelErr(res.error);
+  };
 
   const submitNewPassword = async () => {
     if (newPw.length < 6 || pwBusy) return;
@@ -203,6 +217,55 @@ export default function FamilyVaultScreen() {
               ) : null}
               {pwMsg ? (
                 <Text className="mt-2 text-sm text-veranda-mango">{pwMsg}</Text>
+              ) : null}
+
+              {/* Delete account */}
+              <Pressable
+                onPress={() => {
+                  setDelOpen((v) => !v);
+                  setDelErr(null);
+                }}
+                className="mt-3 flex-row items-center border-t border-veranda-brass/20 pt-3"
+              >
+                <Ionicons name="trash-outline" size={16} color={veranda.terracotta} />
+                <Text className="ml-1.5 text-sm font-semibold text-veranda-terracotta">Delete account</Text>
+                <Ionicons
+                  name={delOpen ? "chevron-up" : "chevron-down"}
+                  size={16}
+                  color={`${veranda.teak}66`}
+                  style={{ marginLeft: "auto" }}
+                />
+              </Pressable>
+
+              {delOpen ? (
+                <View className="mt-3 rounded-xl border border-veranda-terracotta/30 bg-veranda-terracotta/5 p-3">
+                  <Text className="text-xs text-veranda-teak/80">
+                    This permanently deletes your Pavitra login and clears local profile and family vault data on this device. This action cannot be undone.
+                  </Text>
+                  <View className="mt-3 flex-row items-center" style={{ gap: 10 }}>
+                    <Pressable
+                      onPress={confirmDeleteAccount}
+                      disabled={delBusy}
+                      className={`flex-1 items-center rounded-full py-2.5 ${
+                        delBusy ? "bg-veranda-terracotta/40" : "bg-veranda-terracotta"
+                      }`}
+                    >
+                      <Text className="text-sm font-bold text-white">
+                        {delBusy ? t("pleaseWait") : "Confirm delete"}
+                      </Text>
+                    </Pressable>
+                    <Pressable
+                      onPress={() => setDelOpen(false)}
+                      disabled={delBusy}
+                      className="rounded-full border border-veranda-brass/40 px-4 py-2.5"
+                    >
+                      <Text className="text-sm font-semibold text-veranda-teak/70">Cancel</Text>
+                    </Pressable>
+                  </View>
+                  {delErr ? (
+                    <Text className="mt-2 text-sm text-veranda-terracotta">{delErr}</Text>
+                  ) : null}
+                </View>
               ) : null}
             </Card>
           ) : null}

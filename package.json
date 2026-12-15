@@ -42,6 +42,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
+    "build:web": "bash scripts/web-build.sh",
     "seed": "node supabase/seed/seed.mjs"
   },
   "private": true

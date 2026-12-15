@@ -19,9 +19,14 @@ create table if not exists public.festivals (
 alter table public.festivals enable row level security;
 
 -- Festivals are public reference content (no user data) → allow anon read.
+grant usage on schema public to anon, authenticated;
+grant select on public.festivals to anon, authenticated;
+
 drop policy if exists "festivals are readable by everyone" on public.festivals;
 create policy "festivals are readable by everyone"
-  on public.festivals for select using (true);
+  on public.festivals for select
+  to anon, authenticated
+  using (true);
 
 create unique index if not exists festivals_slug_year_idx on public.festivals (slug, year);
 create index if not exists festivals_date_idx on public.festivals (festival_date);

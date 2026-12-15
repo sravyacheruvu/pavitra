@@ -1,6 +1,7 @@
 /* Pavitra service worker — bump CACHE on each release to invalidate. */
-const CACHE = 'pavitra-shell-v1';
+const CACHE = 'pavitra-shell-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest'];
+const STATIC_DOC_RE = /^\/(privacy|support|delete-account)(\.html)?\/?$/;
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -19,12 +20,15 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (STATIC_DOC_RE.test(url.pathname)) return;
 
   // Navigations: network-first, fall back to cached app shell (offline).
   if (req.mode === 'navigate') {
     e.respondWith(
       fetch(req).then((res) => {
-        caches.open(CACHE).then((c) => c.put('./index.html', res.clone())).catch(() => {});
+        if (url.pathname === '/' || url.pathname === '/index.html') {
+          caches.open(CACHE).then((c) => c.put('./index.html', res.clone())).catch(() => {});
+        }
         return res;
       }).catch(() => caches.match('./index.html').then((r) => r || caches.match('./')))
     );
