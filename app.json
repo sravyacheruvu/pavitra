@@ -2,6 +2,7 @@
   "expo": {
     "name": "Pavitra",
     "slug": "pavitra",
+    "owner": "pavitra.app",
     "scheme": "pavitra",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -51,6 +52,11 @@
         }
       ],
       "expo-notifications"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "19fc8a30-7640-4291-a7b4-1905b77317b6"
+      }
+    }
   }
 }
