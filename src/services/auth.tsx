@@ -152,6 +152,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       options: emailRedirectTo ? { emailRedirectTo } : undefined,
     });
     if (error) return { error: error.message };
+    // Supabase returns HTTP 200 with an empty `identities` array (and sends no
+    // email) when signing up with an already-confirmed email address.
+    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      return {
+        error: "An account with this email already exists. Please log in or tap Forgot password.",
+      };
+    }
     // If email confirmation is enabled, there is no session until confirmed.
     return { needsConfirmation: !data.session };
   };
