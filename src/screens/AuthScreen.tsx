@@ -10,12 +10,18 @@ type Mode = "login" | "signup" | "forgot";
 
 const emailOk = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.trim());
 
-export default function AuthScreen() {
+export default function AuthScreen({
+  initialMode = "login",
+  onBack,
+}: {
+  initialMode?: "login" | "signup";
+  onBack?: () => void;
+} = {}) {
   const t = useT();
   const { lang, setLang } = useLang();
   const { signIn, signUp, resetPassword, updatePassword, recovery } = useAuth();
 
-  const [mode, setMode] = useState<Mode>("login");
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
@@ -102,16 +108,33 @@ export default function AuthScreen() {
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
         {/* Brand header */}
         <View className="bg-veranda-teak px-6 pb-7 pt-8">
-          <View className="mb-2 h-12 w-12 items-center justify-center rounded-2xl bg-veranda-brass/20">
-            <MaterialCommunityIcons name="flower-tulip" size={26} color={veranda.brass} />
+          <View style={{ width: "100%", maxWidth: 460, alignSelf: "center" }}>
+            {onBack && !recovery ? (
+              <Pressable
+                onPress={onBack}
+                className="mb-4 flex-row items-center self-start"
+                hitSlop={8}
+              >
+                <Ionicons name="arrow-back" size={16} color={veranda.brass} />
+                <Text className="ml-1.5 text-sm font-semibold text-veranda-brass">
+                  Back to pavitra.app
+                </Text>
+              </Pressable>
+            ) : null}
+            <View className="mb-2 h-12 w-12 items-center justify-center rounded-2xl bg-veranda-brass/20">
+              <MaterialCommunityIcons name="flower-tulip" size={26} color={veranda.brass} />
+            </View>
+            <Text className="font-serif text-3xl font-bold text-veranda-brass">Pavitra</Text>
+            <Text className="mt-0.5 text-veranda-parchment/80">The Digital Veranda</Text>
+            <Text className="mt-5 text-xl font-bold text-veranda-parchment">{headerTitle}</Text>
           </View>
-          <Text className="font-serif text-3xl font-bold text-veranda-brass">Pavitra</Text>
-          <Text className="mt-0.5 text-veranda-parchment/80">The Digital Veranda</Text>
-          <Text className="mt-5 text-xl font-bold text-veranda-parchment">{headerTitle}</Text>
         </View>
 
         {/* Form */}
-        <View className="px-6 pt-6">
+        <View
+          className="px-6 pt-6"
+          style={{ width: "100%", maxWidth: 508, alignSelf: "center", paddingBottom: 36 }}
+        >
           {/* Language preference — asked at sign-up; changeable later in the Veranda. */}
           {mode === "signup" && !recovery ? (
             <View className="mb-4">
