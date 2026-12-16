@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Image, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { veranda } from "../theme/colors";
 import { LANGUAGES, useLang, useT } from "../i18n";
 import { useAuth } from "../services/auth";
+
+const APP_ICON = require("../../assets/icon.png");
 
 type Mode = "login" | "signup" | "forgot";
 
@@ -121,9 +123,17 @@ export default function AuthScreen({
                 </Text>
               </Pressable>
             ) : null}
-            <View className="mb-2 h-12 w-12 items-center justify-center rounded-2xl bg-veranda-brass/20">
-              <MaterialCommunityIcons name="flower-tulip" size={26} color={veranda.brass} />
-            </View>
+            <Image
+              source={APP_ICON}
+              style={{
+                width: 56,
+                height: 56,
+                borderRadius: 14,
+                borderWidth: 1,
+                borderColor: `${veranda.brass}66`,
+                marginBottom: 10,
+              }}
+            />
             <Text className="font-serif text-3xl font-bold text-veranda-brass">Pavitra</Text>
             <Text className="mt-0.5 text-veranda-parchment/80">The Digital Veranda</Text>
             <Text className="mt-5 text-xl font-bold text-veranda-parchment">{headerTitle}</Text>

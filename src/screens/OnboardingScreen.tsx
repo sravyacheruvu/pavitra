@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Pressable, ScrollView, Switch, Text, TextInput, View } from "react-native";
+import { Image, Pressable, ScrollView, Switch, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { veranda } from "../theme/colors";
@@ -223,12 +223,20 @@ export default function OnboardingScreen() {
         {step === "welcome" ? (
           <View>
             <View className="items-center pt-4">
-              <View className="h-16 w-16 items-center justify-center rounded-full bg-veranda-gold/15" style={cardGlow}>
-                <Ionicons name="flame" size={30} color={veranda.coral} />
-              </View>
+              <Image
+                source={require("../../assets/icon.png")}
+                style={{
+                  width: 72,
+                  height: 72,
+                  borderRadius: 18,
+                  borderWidth: 1,
+                  borderColor: `${veranda.brass}66`,
+                  ...cardGlow,
+                }}
+              />
               <Text className="mt-3 font-display text-3xl font-bold text-veranda-coralDeep">Pavitra</Text>
               <Text className="mt-1 text-[12px] font-bold uppercase text-veranda-goldDark" style={{ letterSpacing: 2 }}>
-                Utsav &amp; Anand
+                The Digital Veranda
               </Text>
             </View>
             <Text className="mt-6 font-display text-2xl font-bold text-veranda-teak">Namaste 🙏</Text>
@@ -254,7 +262,7 @@ export default function OnboardingScreen() {
               ))}
             </View>
             <Text className="mt-6 rounded-2xl bg-veranda-parchmentMuted px-4 py-3 text-[12px] leading-5 text-veranda-teakSubtle">
-              Your data stays on this device for now. Account sign-in &amp; cloud backup are coming soon.
+              Your profile and family vault preferences stay private on your device and can be updated anytime.
             </Text>
           </View>
         ) : null}
