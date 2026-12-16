@@ -12,9 +12,11 @@ import {
 } from "../services/panchang";
 import {
   FamilyMember,
+  deleteFamilyMemberCloud,
   isValidDob,
-  loadFamily,
+  loadFamilySynced,
   saveFamily,
+  upsertFamilyMemberCloud,
 } from "../services/familyStore";
 import type { FamilyEntryKind } from "../data/family";
 import { LANGUAGES, useLang, useT } from "../i18n";
@@ -78,11 +80,16 @@ export default function FamilyVaultScreen() {
   };
 
   useEffect(() => {
-    loadFamily().then((m) => {
+    let active = true;
+    loadFamilySynced(user?.id).then((m) => {
+      if (!active) return;
       setMembers(m);
       setLoaded(true);
     });
-  }, []);
+    return () => {
+      active = false;
+    };
+  }, [user?.id]);
 
   const persist = (next: FamilyMember[]) => {
     setMembers(next);
@@ -105,9 +112,13 @@ export default function FamilyVaultScreen() {
 
   const addMember = (m: FamilyMember) => {
     persist([...members, m]);
+    if (user?.id) upsertFamilyMemberCloud(user.id, m);
     setShowForm(false);
   };
-  const removeMember = (id: string) => persist(members.filter((m) => m.id !== id));
+  const removeMember = (id: string) => {
+    persist(members.filter((m) => m.id !== id));
+    if (user?.id) deleteFamilyMemberCloud(user.id, id);
+  };
 
   return (
     <Screen>

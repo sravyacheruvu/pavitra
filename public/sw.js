@@ -1,5 +1,5 @@
 /* Pavitra service worker — bump CACHE on each release to invalidate. */
-const CACHE = 'pavitra-shell-v4';
+const CACHE = 'pavitra-shell-v5';
 const SHELL = ['./', './index.html', './manifest.webmanifest'];
 const STATIC_DOC_RE = /^\/(privacy|support|delete-account)(\.html)?\/?$/;
 

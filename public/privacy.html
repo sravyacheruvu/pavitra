@@ -57,7 +57,7 @@
       <ul>
         <li><strong>Account Information:</strong> Your email address and encrypted password credentials, managed securely by Supabase Auth, so you can sign in and reset your password.</li>
         <li><strong>Location (Optional):</strong> If you grant location permission, your approximate or precise coordinates are used to compute local sunrise, sunset, tithi, nakshatra, and muhurtam timings. You can also choose a city manually without granting GPS permission.</li>
-        <li><strong>Profile, Language &amp; Family Vault Data:</strong> Your chosen script/language, optional gotra, ishta devata, birth details, and family tithi dates are stored locally on your device (and synced only if you enable cloud sync).</li>
+        <li><strong>Profile, Language &amp; Family Vault Data:</strong> Your chosen script/language, optional gotra, ishta devata, birth details, and family tithi dates are cached locally on your device for offline use and synced securely to your Supabase account (protected by Row-Level Security so only you can access your records).</li>
         <li><strong>Notifications (Optional):</strong> Local reminder preferences for daily sankalpam, festivals, and family tithis are scheduled on your device.</li>
       </ul>
 
@@ -65,19 +65,20 @@
       <ul>
         <li>To authenticate your account and send transactional emails (email verification and password resets).</li>
         <li>To calculate location-accurate Hindu calendar (Panchangam), festival dates, and personalized sankalpam text.</li>
+        <li>To sync your profile preferences and Family Vault across your signed-in devices.</li>
         <li>To deliver requested local pooja and tithi reminders.</li>
       </ul>
 
       <h2>3. Data Sharing &amp; Service Providers</h2>
       <p>We do not sell, rent, or trade your personal information. We rely on trusted infrastructure providers strictly to operate the service:</p>
       <ul>
-        <li><strong>Supabase:</strong> Authentication and festival reference content hosting.</li>
-        <li><strong>Transactional Email Provider (SMTP):</strong> Delivers signup confirmation and password-reset emails.</li>
+        <li><strong>Supabase:</strong> Authentication, private cloud sync for your profile &amp; Family Vault, and festival reference content hosting.</li>
+        <li><strong>Transactional Email Provider (Resend SMTP):</strong> Delivers signup confirmation and password-reset emails.</li>
       </ul>
 
       <h2>4. Data Retention &amp; Account Deletion</h2>
       <p>
-        You may delete your Pavitra account and associated authentication record at any time directly inside the app (<strong>Family Vault → Settings → Account → Delete Account</strong>) or by following the instructions on our <a href="./delete-account.html">Account Deletion page</a>. Locally stored preferences and family entries can also be cleared by uninstalling the app.
+        You may delete your Pavitra account and all associated cloud records (authentication, profile, and Family Vault entries) at any time directly inside the app (<strong>Family Vault → Settings → Account → Delete Account</strong>) or by following the instructions on our <a href="./delete-account.html">Account Deletion page</a>. Locally stored preferences can also be cleared by uninstalling the app.
       </p>
 
       <h2>5. Children's Privacy</h2>

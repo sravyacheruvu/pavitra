@@ -1,10 +1,13 @@
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, ReactNode } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { supabase } from "./supabase";
+import { useAuth } from "./auth";
+import { useLang } from "../i18n";
 
 /**
  * User profile captured during onboarding and editable later. Persisted to
- * AsyncStorage; everything is optional so the app works with a partial profile.
- * (When Supabase is unpaused this can sync to the signed-in account.)
+ * AsyncStorage for instant offline startup and synced to Supabase
+ * `public.user_profiles` whenever the user is signed in.
  */
 
 export type Sampradaya = "smarta" | "vaishnava" | "shaiva" | "other";
@@ -60,20 +63,80 @@ const ProfileContext = createContext<Ctx>({
 });
 
 export function ProfileProvider({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
+  const { lang } = useLang();
   const [profile, setProfile] = useState<Profile>({});
   const [ready, setReady] = useState(false);
+  const localRef = useRef<Profile>({});
 
   useEffect(() => {
     AsyncStorage.getItem(STORAGE_KEY)
       .then((raw) => {
-        if (raw) setProfile(JSON.parse(raw) as Profile);
+        if (raw) {
+          const parsed = JSON.parse(raw) as Profile;
+          localRef.current = parsed;
+          setProfile(parsed);
+        }
       })
       .catch(() => {})
       .finally(() => setReady(true));
   }, []);
 
+  // Cloud sync when signed in: hydrate from Supabase, or seed cloud if empty.
+  useEffect(() => {
+    if (!user?.id || !ready) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const { data, error } = await supabase
+          .from("user_profiles")
+          .select("profile")
+          .eq("user_id", user.id)
+          .maybeSingle();
+        if (cancelled || error) return;
+        const cloud = (data?.profile ?? null) as Profile | null;
+        if (cloud && Object.keys(cloud).length > 0) {
+          const merged = { ...localRef.current, ...cloud };
+          localRef.current = merged;
+          setProfile(merged);
+          AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(merged)).catch(() => {});
+        } else if (Object.keys(localRef.current).length > 0) {
+          await supabase.from("user_profiles").upsert(
+            {
+              user_id: user.id,
+              profile: localRef.current,
+              lang,
+              updated_at: new Date().toISOString(),
+            },
+            { onConflict: "user_id" }
+          );
+        }
+      } catch {
+        // Offline / network errors stay silent; local cache remains authoritative.
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id, ready]);
+
   const persist = (p: Profile) => {
+    localRef.current = p;
     AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(p)).catch(() => {});
+    if (user?.id) {
+      supabase
+        .from("user_profiles")
+        .upsert(
+          {
+            user_id: user.id,
+            profile: p,
+            lang,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "user_id" }
+        )
+        .then(() => {}, () => {});
+    }
   };
 
   const update = (patch: Partial<Profile>) =>
@@ -84,8 +147,12 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     });
 
   const reset = () => {
+    localRef.current = {};
     setProfile({});
     AsyncStorage.removeItem(STORAGE_KEY).catch(() => {});
+    if (user?.id) {
+      supabase.from("user_profiles").delete().eq("user_id", user.id).then(() => {}, () => {});
+    }
   };
 
   return (

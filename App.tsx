@@ -17,11 +17,11 @@ export default function App() {
         <ErrorBoundary>
           <LanguageProvider>
             <LocationProvider>
-              <ProfileProvider>
-                <AuthProvider>
+              <AuthProvider>
+                <ProfileProvider>
                   <RootNavigator />
-                </AuthProvider>
-              </ProfileProvider>
+                </ProfileProvider>
+              </AuthProvider>
             </LocationProvider>
           </LanguageProvider>
         </ErrorBoundary>
