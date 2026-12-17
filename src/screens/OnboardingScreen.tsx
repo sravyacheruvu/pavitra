@@ -16,7 +16,8 @@ import {
 } from "../services/profile";
 import { DEITIES } from "../data/deities";
 import { getPanchang } from "../services/panchang";
-import { loadFamily, saveFamily, FamilyMember, isValidDob } from "../services/familyStore";
+import { loadFamily, saveFamily, syncAllFamilyToCloud, FamilyMember, isValidDob } from "../services/familyStore";
+import { useAuth } from "../services/auth";
 import type { FamilyEntryKind } from "../data/family";
 import { requestNotificationPermission, applyReminderSchedule } from "../services/notifications";
 
@@ -103,6 +104,7 @@ export default function OnboardingScreen() {
   const { completeOnboarding, setLang } = useLang();
   const { location, status, usingDevice, request } = useLocation();
   const { update } = useProfile();
+  const { user } = useAuth();
 
   const [stepIdx, setStepIdx] = useState(0);
   const step = STEPS[stepIdx];
@@ -201,7 +203,11 @@ export default function OnboardingScreen() {
     if (members.length) {
       try {
         const existing = await loadFamily();
-        await saveFamily([...existing, ...members]);
+        const next = [...existing, ...members];
+        await saveFamily(next);
+        if (user?.id) {
+          await syncAllFamilyToCloud(user.id, next);
+        }
       } catch {
         // ignore
       }

@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { FAMILY_ENTRIES, FamilyEntryKind } from "../data/family";
+import type { FamilyEntryKind } from "../data/family";
 import { supabase } from "./supabase";
 
 /**
@@ -17,23 +17,25 @@ export type FamilyMember = {
 
 const STORAGE_KEY = "pavitra.family.v1";
 
-function seedMembers(): FamilyMember[] {
-  return FAMILY_ENTRIES.map((e, i) => ({ id: `seed-${i}`, ...e }));
-}
+const isSeedId = (id: unknown) => typeof id === "string" && id.startsWith("seed-");
 
 export async function loadFamily(): Promise<FamilyMember[]> {
   try {
     const raw = await AsyncStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) return parsed as FamilyMember[];
+      if (Array.isArray(parsed)) {
+        const cleaned = (parsed as FamilyMember[]).filter((m) => !isSeedId(m?.id));
+        if (cleaned.length !== parsed.length) {
+          await saveFamily(cleaned);
+        }
+        return cleaned;
+      }
     }
   } catch {
-    /* fall through to seed */
+    /* fall through to empty list */
   }
-  const seeded = seedMembers();
-  await saveFamily(seeded);
-  return seeded;
+  return [];
 }
 
 export async function saveFamily(members: FamilyMember[]): Promise<void> {
@@ -58,14 +60,16 @@ export async function loadFamilySynced(userId?: string): Promise<FamilyMember[]>
       .select("id, name, relation, dob, kind")
       .eq("user_id", userId);
     if (error || !data) return local;
-    if (data.length > 0) {
-      const cloud: FamilyMember[] = data.map((r) => ({
+    const cloud: FamilyMember[] = data
+      .filter((r) => !isSeedId(r.id))
+      .map((r) => ({
         id: String(r.id),
         name: String(r.name),
         relation: String(r.relation ?? ""),
         dob: String(r.dob).slice(0, 10),
         kind: (r.kind as FamilyEntryKind) || "birthday",
       }));
+    if (cloud.length > 0) {
       await saveFamily(cloud);
       return cloud;
     }
